@@ -7,6 +7,12 @@ from ament_index_python.packages import get_package_share_directory
 
 def generate_launch_description():
 
+    use_sim_time_arg = DeclareLaunchArgument(
+        "use_sim_time",
+        default_value="True"
+    )
+    use_sim_time = LaunchConfiguration("use_sim_time")
+
     static_transform_publisher = Node(
         package="tf2_ros",
         executable="static_transform_publisher",
@@ -14,7 +20,8 @@ def generate_launch_description():
                    "--qx", "0", "--qy", "0", "--qz", "0", "--qw", "1",
                    "--frame-id", "base_footprint_ekf", 
                    "--child-frame-id", "imu_link_ekf"
-                   ]
+                   ],
+        parameters=[{"use_sim_time": use_sim_time}]
     )
 
     robot_localization = Node(
@@ -22,16 +29,21 @@ def generate_launch_description():
         executable="ekf_node",
         name="ekf_filter_node",
         output="screen",
-        parameters=[os.path.join(get_package_share_directory("robot_kalman_filter"), "config", "ekf.yaml")]
+        parameters=[
+            os.path.join(get_package_share_directory("robot_kalman_filter"), "config", "ekf.yaml"),
+            {"use_sim_time": use_sim_time}
+        ]
 
     )
 
     imu_republisher=Node(
         package="robot_kalman_filter",
-        executable="imu_republisher"
+        executable="imu_republisher",
+        parameters=[{"use_sim_time": use_sim_time}]
     )
 
     return LaunchDescription([
+        use_sim_time_arg,
         static_transform_publisher,
         robot_localization,
         imu_republisher

@@ -91,7 +91,7 @@
 
   <joint name="wheel_left_joint" type="continuous">
     <origin xyz="0 0.0701101849418642 0" rpy="0 0 0" />
-    <parent link="base_link" />p
+    <parent link="base_link" />
     <child link="wheel_left_link" />
     <axis xyz="0 1 0" />
   </joint>

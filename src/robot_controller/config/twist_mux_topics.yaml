@@ -1,0 +1,14 @@
+twist_mux:
+  ros__parameters:
+    use_stamped: true
+    topics:
+      # joystick:       
+      # # robot_diff_controller/cmd_vel ----> for, diff drive topic
+      # # robot_controller/cmd_vel -----> for, simple controller topic 
+      #   topic   : robot_controller/cmd_vel
+      #   timeout : 0.5
+      #   priority: 99
+      keyboard: 
+        topic   : key_vel
+        timeout : 0.5
+        priority: 90

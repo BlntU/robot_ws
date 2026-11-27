@@ -17,7 +17,7 @@ SimpleController::SimpleController(const std::string & name): Node (name)
     RCLCPP_INFO_STREAM(get_logger(), "using wheel_separation" << wheel_separation_);
 
     wheel_cmd_pub_ = create_publisher<std_msgs::msg::Float64MultiArray>("/simple_velocity_controller/commands", 10);
-    vel_sub_ = create_subscription<geometry_msgs::msg::TwistStamped>("/key_vel", 10,           // for controlling with 'teleop_twist_keyboard' use ' /robot_controller/cmd_vel ' topic
+    vel_sub_ = create_subscription<geometry_msgs::msg::TwistStamped>("/robot_controller/cmd_vel", 10,           // for controlling with 'teleop_twist_keyboard' use ' /robot_controller/cmd_vel ' topic
         std::bind(&SimpleController::velCallback,this, _1));                                        
     joint_sub_ = create_subscription<sensor_msgs::msg::JointState>("/joint_states", 10, std::bind(&SimpleController::jointCallback, this, _1));
     odom_pub_ = create_publisher<nav_msgs::msg::Odometry>("/robot_controller/odom", 10);
@@ -68,7 +68,7 @@ void SimpleController::jointCallback(const sensor_msgs::msg::JointState & msg)
     double w_left = dp_left/dt.seconds();
 
     double linear = (wheel_radius_ * w_right + wheel_radius_ * w_left) / 2;
-    double angular = (wheel_radius_ * w_right - wheel_radius_- w_left) / wheel_separation_; 
+    double angular = (wheel_radius_ * w_right - wheel_radius_ * w_left) / wheel_separation_;
 
     double d_s = (wheel_radius_ * dp_right + wheel_radius_ * dp_left) / 2;
     double d_theta = (wheel_radius_* dp_right - wheel_radius_* dp_left) / wheel_separation_;

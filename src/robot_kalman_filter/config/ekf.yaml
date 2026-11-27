@@ -13,7 +13,7 @@
                    false, false, false,
                    true, true, false,
                    false, false, false,
-                   ]
+                   false, false, false]
     odom0_differential: true
     odom0_pose_use_child_frame: false
     imu0: imu_ekf

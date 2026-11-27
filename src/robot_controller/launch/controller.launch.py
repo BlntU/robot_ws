@@ -9,13 +9,15 @@ def noisy_controller(context, *args, **kwargs):
     wheel_separation = float(LaunchConfiguration("wheel_separation").perform(context))
     wheel_radius_error = float(LaunchConfiguration("wheel_radius_error").perform(context))
     wheel_separation_error = float(LaunchConfiguration("wheel_separation_error").perform(context))
+    use_sim_time = LaunchConfiguration("use_sim_time").perform(context).lower() == "true"
 
     noisy_controller_cpp = Node(
         package="robot_controller",
         executable="noisy_controller",
         parameters=[
             {"wheel_radius": wheel_radius + wheel_radius_error,
-             "wheel_separation": wheel_separation + wheel_separation_error}
+             "wheel_separation": wheel_separation + wheel_separation_error,
+             "use_sim_time": use_sim_time}
         ]
     )
 
@@ -46,9 +48,14 @@ def generate_launch_description():
         "wheel_separation_error",
         default_value="0.02"
     )
+    use_sim_time_arg = DeclareLaunchArgument(
+        "use_sim_time",
+        default_value="True"
+    )
     wheel_radius = LaunchConfiguration("wheel_radius")
     wheel_separation = LaunchConfiguration("wheel_separation")
     use_custom_controller = LaunchConfiguration("use_custom_controller")
+    use_sim_time = LaunchConfiguration("use_sim_time")
 
     joint_state_spawner = Node(
         package="controller_manager",
@@ -87,7 +94,8 @@ def generate_launch_description():
         package="robot_controller",
         executable="simple_controller",
         parameters=[{"wheel_radius":wheel_radius,
-                    "wheel_separation":wheel_separation}],
+                    "wheel_separation":wheel_separation,
+                    "use_sim_time": use_sim_time}],
         condition=IfCondition(use_custom_controller),
     )
 
@@ -102,6 +110,7 @@ def generate_launch_description():
 
     return LaunchDescription([
         use_custom_controller_arg,
+        use_sim_time_arg,
         wheel_radius_arg,
         wheel_separation_arg,
         wheel_separation_error_arg,

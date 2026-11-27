@@ -133,14 +133,16 @@ CallbackReturn RobotInterface::on_activate(const rclcpp_lifecycle::State &previo
     try
     {
         mcu_.Open(port_);
-        mcu_.SetBaudRate(LibSerial::BaudRate::BAUD_1152000);
+        mcu_.SetBaudRate(LibSerial::BaudRate::BAUD_115200);
     }
     catch(...)
     {
         RCLCPP_FATAL_STREAM(rclcpp::get_logger("RobotInterface"), 
         "Someting went wrong while interacting with port"<< port_);
+        return CallbackReturn::FAILURE;
     }
     RCLCPP_INFO(rclcpp::get_logger("RobotInterface"), "Hardware started, ready to take commands");
+    return CallbackReturn::SUCCESS;
 }
 
 CallbackReturn RobotInterface::on_deactivate(const rclcpp_lifecycle::State &previous_state)
@@ -159,6 +161,7 @@ CallbackReturn RobotInterface::on_deactivate(const rclcpp_lifecycle::State &prev
             return CallbackReturn::FAILURE;
         }
     }
+    return CallbackReturn::SUCCESS;
 }
 
 hardware_interface::return_type RobotInterface::read(const rclcpp::Time & , const rclcpp::Duration &)
